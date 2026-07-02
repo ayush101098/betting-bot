@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ayush Mishra — Job Pipeline</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#0A0E12;
+  --surface:#12181F;
+  --surface-2:#1A222B;
+  --border:#232C38;
+  --text:#E8ECF1;
+  --muted:#7C8798;
+  --teal:#2DD4BF;
+  --teal-dim:#123832;
+  --amber:#F5A623;
+  --amber-dim:#3A2C0F;
+  --red:#F0546B;
+  --red-dim:#3A1420;
+  --blue:#5B8DEF;
+  --blue-dim:#132038;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+.disp{font-family:'Space Grotesk',sans-serif;}
+
+#app{display:flex; min-height:100vh;}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{
+  width:220px; flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  padding:24px 16px;
+  display:flex; flex-direction:column; gap:4px;
+}
+.brand{
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px;
+  padding:0 8px 22px 8px; letter-spacing:0.3px;
+  border-bottom:1px solid var(--border); margin-bottom:16px;
+}
+.brand span{color:var(--teal);}
+.brand small{display:block; color:var(--muted); font-weight:400; font-size:11px; margin-top:4px; font-family:'Inter';}
+.navbtn{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:8px; cursor:pointer;
+  color:var(--muted); font-size:13.5px; font-weight:500;
+  border:1px solid transparent;
+  transition:all .15s ease;
+  user-select:none;
+}
+.navbtn:hover{background:var(--surface-2); color:var(--text);}
+.navbtn.active{background:var(--teal-dim); color:var(--teal); border-color:#1F5C52;}
+.navbtn .ico{width:16px; text-align:center; font-size:14px;}
+.sidebar-footer{margin-top:auto; padding:12px 8px; font-size:10.5px; color:var(--muted); line-height:1.5; border-top:1px solid var(--border); padding-top:14px;}
+
+/* ---------- MAIN ---------- */
+.main{flex:1; min-width:0; display:flex; flex-direction:column;}
+.topbar{
+  display:flex; align-items:center; gap:0;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  padding:0 24px; height:52px; overflow-x:auto;
+}
+.ticker-item{
+  display:flex; align-items:center; gap:8px;
+  padding:0 20px; height:100%;
+  border-right:1px solid var(--border);
+  white-space:nowrap;
+}
+.ticker-item:last-child{border-right:none;}
+.ticker-label{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;}
+.ticker-value{font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600;}
+
+.content{padding:28px 32px; flex:1; overflow-y:auto;}
+.page-title{font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; margin-bottom:4px;}
+.page-sub{color:var(--muted); font-size:13px; margin-bottom:24px;}
+
+/* ---------- CARDS / GENERAL ---------- */
+.card{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px;}
+.btn{
+  background:var(--teal); color:#04211C; border:none; border-radius:7px;
+  padding:9px 16px; font-weight:600; font-size:13px; cursor:pointer;
+  font-family:'Inter'; transition:opacity .15s;
+}
+.btn:hover{opacity:0.88;}
+.btn:disabled{opacity:0.5; cursor:not-allowed;}
+.btn-ghost{
+  background:transparent; color:var(--text); border:1px solid var(--border);
+  border-radius:7px; padding:9px 16px; font-weight:500; font-size:13px; cursor:pointer;
+}
+.btn-ghost:hover{background:var(--surface-2);}
+.btn-sm{padding:5px 10px; font-size:12px; border-radius:6px;}
+textarea, input, select{
+  width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text);
+  border-radius:7px; padding:10px 12px; font-family:'Inter'; font-size:13.5px;
+  resize:vertical;
+}
+textarea:focus, input:focus, select:focus{outline:none; border-color:var(--teal);}
+label{font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.4px; display:block; margin-bottom:6px;}
+.field{margin-bottom:16px;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+
+/* ---------- OVERVIEW ---------- */
+.stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:26px;}
+.stat-card{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px;}
+.stat-num{font-family:'JetBrains Mono'; font-size:26px; font-weight:600;}
+.stat-label{font-size:11.5px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.4px;}
+.funnel{display:flex; gap:2px; margin-bottom:26px; border-radius:8px; overflow:hidden;}
+.funnel-seg{padding:14px 16px; flex:1; text-align:center; position:relative;}
+.funnel-seg .n{font-family:'JetBrains Mono'; font-size:20px; font-weight:600; display:block;}
+.funnel-seg .l{font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; opacity:0.85; margin-top:2px;}
+
+.recent-list{display:flex; flex-direction:column; gap:8px;}
+.recent-row{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:12px 14px; background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; font-size:13px;
+}
+
+/* ---------- PIPELINE / KANBAN ---------- */
+.pipeline-wrap{display:flex; gap:14px; overflow-x:auto; padding-bottom:8px;}
+.col{
+  min-width:270px; flex:1; background:var(--surface-2); border-radius:10px;
+  border:1px solid var(--border); display:flex; flex-direction:column; max-height:calc(100vh - 220px);
+}
+.col-head{
+  padding:12px 14px; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;
+}
+.col-count{
+  font-family:'JetBrains Mono'; font-size:11px; padding:1px 8px; border-radius:20px;
+  background:var(--bg); color:var(--muted);
+}
+.col-body{padding:10px; display:flex; flex-direction:column; gap:8px; overflow-y:auto;}
+.job-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px;
+  cursor:pointer; transition:border-color .15s;
+}
+.job-card:hover{border-color:var(--teal);}
+.job-card .co{font-weight:600; font-size:13.5px;}
+.job-card .role{color:var(--muted); font-size:12px; margin-top:1px;}
+.job-card .meta{display:flex; justify-content:space-between; align-items:center; margin-top:9px;}
+.tag{font-size:10px; padding:2px 7px; border-radius:20px; font-family:'JetBrains Mono'; font-weight:600;}
+.match-badge{font-family:'JetBrains Mono'; font-size:11px; font-weight:600;}
+.disc-chip{
+  display:inline-flex; align-items:center; padding:6px 12px; border-radius:20px;
+  border:1px solid var(--border); font-size:12px; cursor:pointer; color:var(--muted);
+  user-select:none; transition:all .15s;
+}
+.disc-chip.on{ background:var(--teal-dim); border-color:var(--teal); color:var(--teal); }
+.disc-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:12px; }
+.disc-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px;
+}
+.disc-card .co{font-weight:600; font-size:13.5px;}
+.disc-card .role{color:var(--text); font-size:12.5px; margin-top:2px;}
+.src-badge{font-size:10px; color:var(--muted); font-family:'JetBrains Mono'; white-space:nowrap;}
+.empty-col{padding:24px 10px; text-align:center; color:var(--muted); font-size:12px;}
+
+/* ---------- MODAL ---------- */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(6,8,11,0.75); backdrop-filter:blur(2px);
+  display:flex; align-items:center; justify-content:center; z-index:100; padding:24px;
+}
+.modal{
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+  width:100%; max-width:640px; max-height:88vh; overflow-y:auto; padding:24px;
+}
+.modal-head{display:flex; justify-content:space-between; align-items:start; margin-bottom:18px;}
+.modal-close{cursor:pointer; color:var(--muted); font-size:20px; line-height:1; padding:4px;}
+.modal-close:hover{color:var(--text);}
+.stage-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px;}
+.stage-pill{
+  padding:6px 12px; border-radius:20px; font-size:11.5px; font-weight:600; cursor:pointer;
+  border:1px solid var(--border); background:var(--bg); color:var(--muted);
+}
+.stage-pill.active{border-color:currentColor;}
+
+/* ---------- TAILOR ---------- */
+.tailor-layout{display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;}
+.tailor-output{white-space:pre-wrap; font-size:13px; line-height:1.6; font-family:'JetBrains Mono'; max-height:640px; overflow-y:auto;}
+.spinner{
+  width:14px; height:14px; border:2px solid rgba(255,255,255,0.2); border-top-color:var(--teal);
+  border-radius:50%; display:inline-block; animation:spin .7s linear infinite; vertical-align:middle; margin-right:6px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.section-label{font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); font-weight:700; margin:18px 0 8px 0;}
+.section-label:first-child{margin-top:0;}
+
+@media (max-width:900px){
+  .sidebar{width:70px; padding:16px 8px;}
+  .brand small, .navbtn span.label{display:none;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .tailor-layout{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============ MASTER PROFILE ============ */
+const MASTER_PROFILE = {
+  name: "Ayush Mishra",
+  headline: "Product Manager · Quant Researcher · DeFi Trader",
+  contact: { email: "ayushmishra101098@gmail.com", phone: "+91 8090407812", linkedin: "linkedin.com/in/ayush-mishra-9350b7161" },
+  summary: "Quantitative researcher and product builder with 2+ years across crypto derivatives, DeFi protocol design, and systematic trading. Founder of Nexxore.xyz building probabilistic trading systems; previously shipped a hybrid CLOB+AMM DEX and an AI DeFi agent platform as Product Manager at Asva Labs. Strong mathematical foundation (M.Sc. Mathematics, BITS Pilani) with hands-on Python research, backtesting, and on-chain data analysis.",
+  education: [{ school: "BITS Pilani", degree: "M.Sc. Mathematics & B.Tech. Chemical Engineering", dates: "2017 – 2022" }],
+  experience: [
+    {
+      company: "Nexxore.xyz", role: "Founder & Quant Architect", dates: "2024 – Present", tags: ["quant","defi","trading"],
+      bullets: [
+        "Built multi-factor models incorporating on-chain flows, funding rates, order book imbalance, and sentiment velocity.",
+        "Applied Bayesian updating and volatility-regime detection for probability calibration.",
+        "Developed EV scoring frameworks comparing model-implied probabilities vs market-implied pricing.",
+        "Designed delta-neutral and funding-capture perpetual futures strategies with Kelly-adjusted position sizing and explicit drawdown constraints.",
+        "Built Monte Carlo stress-testing simulations and risk-of-ruin estimators to validate strategies.",
+        "Engineered automated routing logic optimizing for slippage, latency, and gas efficiency.",
+        "Built a performance attribution framework linking signal quality to realized returns."
+      ]
+    },
+    {
+      company: "Asva Labs", role: "Product Manager", dates: "Aug 2024 – Sep 2025", tags: ["product","defi"],
+      bullets: [
+        "Ideated, architected, and launched Tetra Exchange — a hybrid CLOB+AMM DEX supporting spot, perpetuals, and structured vaults; designed roadmap, tokenomics, and liquidity bootstrapping plan projecting 30%+ slippage reduction and 2x deeper on-chain liquidity vs typical DEXs.",
+        "Built Aurevo, an AI DeFi agent platform enabling permissionless creation and trading of intelligent agents for yield optimization, delta-neutral strategies, and cross-chain arbitrage; led design of AurevoKit, a modular agent execution framework with RL feedback loops and real-time sentiment integration.",
+        "Designed and backtested liquidity incentive models, fee curves, and agent strategy parameters using Python (Pandas, NumPy, Web3.py), improving LP APYs an estimated 15–20% vs baseline AMM yield farming.",
+        "Coordinated design, research, and smart contract engineering to deliver end-to-end specs and execution logic, reducing dev cycle time ~25%.",
+        "Modeled token utility & governance mechanisms projecting 20–30% higher protocol revenue capture."
+      ]
+    },
+    {
+      company: "Wyscale", role: "Derivatives Trader (Quant)", dates: "Jan 2023 – Nov 2023", tags: ["quant","trading"],
+      bullets: [
+        "Designed and executed systematic strategies for perpetuals and options across CEXs (Binance, Bybit) and DEXs (GMX, Kwenta), sustaining Sharpe > 1.8 in live trading.",
+        "Developed Python models for signal generation, volatility forecasting, and skew arbitrage using funding rate, OI, and IV data — capturing 5–10% monthly edge in basis and volatility trades.",
+        "Implemented dynamic position sizing, delta-hedging, and VaR-based drawdown monitoring, cutting tail-risk exposure by 20%+."
+      ]
+    },
+    {
+      company: "Tykhe Block Ventures", role: "Research Analyst", dates: "Apr 2022 – Nov 2022", tags: ["defi","research"],
+      bullets: [
+        "Scouted and evaluated 50+ early-stage protocols across L1s, L2s, DeFi primitives, and ZK ecosystems, producing investment memos that informed multi-million-dollar deployment decisions.",
+        "Conducted tokenomics analysis, liquidity modeling, and treasury stress tests to assess project viability.",
+        "Built valuation frameworks for AMMs, lending markets, and derivatives DEXs using TVL velocity and fee/APR ratios.",
+        "Built sectoral research dashboards (Dune, Flipside) enabling early identification of alpha-generating opportunities."
+      ]
+    }
+  ],
+  skills: {
+    "Quant & Trading": ["Bayesian Inference","Volatility Modeling & Regime Detection","Kelly Criterion","Monte Carlo Simulation","Risk-of-Ruin / VaR","Options & Perp Pricing","Delta-Neutral Structuring","Market Microstructure"],
+    "Product": ["Product Strategy & Roadmap","GTM","Tokenomics Design","A/B Testing","Stakeholder Management","Figma","SQL","Mixpanel"],
+    "DeFi / Web3": ["Hybrid CLOB+AMM Design","Liquidity Modeling","Governance Mechanisms","On-chain Analytics (Dune, Flipside)"],
+    "Technical": ["Python (Pandas, NumPy, Web3.py)","Solidity","JavaScript","Git","API Integrations","Backtesting Infrastructure"]
+  },
+  note: "Merged from 3 uploaded resume versions — dates/roles at Nexxore & Asva overlap in the source files and were reconciled by hand. Double-check before sending anywhere important."
+};
+
+/* ============ STATE ============ */
+let STATE = { tab: 'overview', jobs: [], activeJobId: null, loading:{}, storageReady:false, db:{ search:'', stageFilter:'all', sortKey:'dateAdded', sortDir:'desc' }, discover:{ results:[], loading:false, error:'', fetchedAt:0, sources:{}, cats:{ web3:true, quant:true, product:true }, search:'', added:{} } };
+const STAGES = [
+  { key:'sourced', label:'Sourced', color:'var(--blue)', dim:'var(--blue-dim)' },
+  { key:'applied', label:'Applied', color:'var(--amber)', dim:'var(--amber-dim)' },
+  { key:'interviewing', label:'Interviewing', color:'var(--teal)', dim:'var(--teal-dim)' },
+  { key:'offer', label:'Offer', color:'#8B5CF6', dim:'#241A3D' },
+  { key:'rejected', label:'Rejected', color:'var(--red)', dim:'var(--red-dim)' },
+];
+
+/* ============ STORAGE ============ */
+async function loadJobs(){
+  try{
+    if(window.storage && typeof window.storage.get === 'function'){
+      const res = await window.storage.get('jobs', false);
+      STATE.jobs = res ? JSON.parse(res.value) : [];
+    } else if(window.localStorage){
+      const raw = window.localStorage.getItem('jobs');
+      STATE.jobs = raw ? JSON.parse(raw) : [];
+    } else {
+      STATE.jobs = [];
+    }
+  }catch(e){ STATE.jobs = []; }
+  STATE.storageReady = true;
+}
+async function saveJobs(){
+  try{
+    const payload = JSON.stringify(STATE.jobs);
+    if(window.storage && typeof window.storage.set === 'function'){
+      await window.storage.set('jobs', payload, false);
+    } else if(window.localStorage){
+      window.localStorage.setItem('jobs', payload);
+    }
+  }catch(e){ console.error('Storage save failed', e); }
+}
+function uid(){ return 'j_' + Math.random().toString(36).slice(2,10); }
+
+/* ============ CLAUDE API HELPER ============ */
+/* Calls the server-side proxy (api/anthropic.js) so the API key stays off the client. */
+async function callClaude(system, user){
+  const res = await fetch("/api/anthropic", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ system, user, max_tokens:2200 })
+  });
+  const data = await res.json();
+  if(!res.ok || data.error) throw new Error(data.error || 'AI request failed');
+  return (data.text||'').trim();
+}
+
+/* ============ RENDER SHELL ============ */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="sidebar">
+      <div class="brand">AYUSH <span>//</span> PIPELINE
+        <small>PM · Quant · DeFi job hunt</small>
+      </div>
+      ${navBtn('overview','◧','Overview')}
+      ${navBtn('discover','⚲','Discover Jobs')}
+      ${navBtn('database','▦','Job Database')}
+      ${navBtn('pipeline','▤','Pipeline')}
+      ${navBtn('addjob','＋','Add Job')}
+      ${navBtn('tailor','✎','Resume Tailor')}
+      <div class="sidebar-footer">Data stored privately to your account. Nothing here is sent anywhere except when you tap “Tailor” (calls Claude) or “Parse JD.”</div>
+    </div>
+    <div class="main">
+      <div class="topbar">${renderTicker()}</div>
+      <div class="content" id="content"></div>
+    </div>
+  `;
+  document.querySelectorAll('.navbtn').forEach(b=>{
+    b.onclick = ()=>{ STATE.tab = b.dataset.tab; render(); };
+  });
+  renderContent();
+}
+function navBtn(key, icon, label){
+  return `<div class="navbtn ${STATE.tab===key?'active':''}" data-tab="${key}">
+    <span class="ico">${icon}</span><span class="label">${label}</span>
+  </div>`;
+}
+function renderTicker(){
+  const total = STATE.jobs.length;
+  const applied = STATE.jobs.filter(j=>j.stage!=='sourced').length;
+  const active = STATE.jobs.filter(j=>['applied','interviewing'].includes(j.stage)).length;
+  const offers = STATE.jobs.filter(j=>j.stage==='offer').length;
+  const respRate = applied>0 ? Math.round((STATE.jobs.filter(j=>['interviewing','offer'].includes(j.stage)).length/applied)*100) : 0;
+  return `
+    <div class="ticker-item"><span class="ticker-label">Tracked</span><span class="ticker-value">${total}</span></div>
+    <div class="ticker-item"><span class="ticker-label">Applied</span><span class="ticker-value">${applied}</span></div>
+    <div class="ticker-item"><span class="ticker-label">Active</span><span class="ticker-value" style="color:var(--teal)">${active}</span></div>
+    <div class="ticker-item"><span class="ticker-label">Offers</span><span class="ticker-value" style="color:#8B5CF6">${offers}</span></div>
+    <div class="ticker-item"><span class="ticker-label">Response Rate</span><span class="ticker-value">${respRate}%</span></div>
+  `;
+}
+
+function renderContent(){
+  const c = document.getElementById('content');
+  if(STATE.tab==='overview') c.innerHTML = renderOverview();
+  if(STATE.tab==='discover') c.innerHTML = renderDiscover();
+  if(STATE.tab==='database') c.innerHTML = renderDatabase();
+  if(STATE.tab==='pipeline') c.innerHTML = renderPipeline();
+  if(STATE.tab==='addjob') c.innerHTML = renderAddJob();
+  if(STATE.tab==='tailor') c.innerHTML = renderTailor();
+  bindTabEvents();
+}
+
+/* ============ OVERVIEW ============ */
+function renderOverview(){
+  const counts = {}; STAGES.forEach(s=>counts[s.key]=STATE.jobs.filter(j=>j.stage===s.key).length);
+  const recent = [...STATE.jobs].sort((a,b)=>b.dateAdded-a.dateAdded).slice(0,6);
+  return `
+    <div class="page-title">Overview</div>
+    <div class="page-sub">Your job hunt, at a glance.</div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">${STATE.jobs.length}</div><div class="stat-label">Total Tracked</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--amber)">${counts.applied}</div><div class="stat-label">Applied</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--teal)">${counts.interviewing}</div><div class="stat-label">Interviewing</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#8B5CF6">${counts.offer}</div><div class="stat-label">Offers</div></div>
+    </div>
+
+    <div class="funnel">
+      ${STAGES.map(s=>`
+        <div class="funnel-seg" style="background:${s.dim}; color:${s.color}">
+          <span class="n">${counts[s.key]}</span><span class="l">${s.label}</span>
+        </div>`).join('')}
+    </div>
+
+    <div class="section-label">Recently added</div>
+    <div class="recent-list">
+      ${recent.length? recent.map(j=>`
+        <div class="recent-row">
+          <div><strong>${esc(j.company)}</strong> — <span style="color:var(--muted)">${esc(j.role)}</span></div>
+          ${stageTag(j.stage)}
+        </div>`).join('') : `<div class="recent-row" style="color:var(--muted)">Nothing tracked yet — add your first job to get started.</div>`}
+    </div>
+  `;
+}
+
+/* ============ DISCOVER (live sourcing) ============ */
+function renderDiscover(){
+  const d = STATE.discover;
+  const cat = (key,label)=>`<label class="disc-chip ${d.cats[key]?'on':''}" data-cat="${key}">
+    <input type="checkbox" ${d.cats[key]?'checked':''} style="display:none"/>${label}</label>`;
+  const list = d.results;
+  return `
+    <div class="page-title">Discover Jobs</div>
+    <div class="page-sub">Live listings pulled from multiple job boards, filtered to Web3 · DeFi · Quant · Product. Add any to your pipeline in one click.</div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        ${cat('web3','Web3 / DeFi')} ${cat('quant','Quant / Trading')} ${cat('product','Product')}
+        <input id="discSearch" placeholder="Filter company / role..." value="${esc(d.search)}" style="flex:1; min-width:180px;"/>
+        <button class="btn" id="discFetchBtn">${d.loading?'<span class="spinner"></span>Fetching...':'Fetch Jobs'}</button>
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:var(--muted);">
+        ${d.error ? `<span style="color:var(--red)">${esc(d.error)}</span>`
+          : d.fetchedAt ? `${list.length} listings · ${Object.entries(d.sources).map(([s,n])=>`${esc(s)} ${n}`).join(' · ')} · updated ${new Date(d.fetchedAt).toLocaleTimeString()}`
+          : 'Sources: Remotive, RemoteOK, Arbeitnow, Himalayas, The Muse. Naukri / LinkedIn / Twitter need a paid provider — see README.'}
+      </div>
+    </div>
+
+    ${d.loading && !list.length ? `<div class="card" style="color:var(--muted)">Reaching out to job boards…</div>` :
+      list.length ? `<div class="disc-grid">${list.map(discCard).join('')}</div>` :
+      d.fetchedAt ? `<div class="card" style="color:var(--muted)">No matches. Try enabling more categories or clearing the filter.</div>` :
+      `<div class="card" style="color:var(--muted)">Hit <strong>Fetch Jobs</strong> to pull the latest listings.</div>`}
+  `;
+}
+function discCard(j){
+  const key = (j.company+'|'+j.role).toLowerCase();
+  const already = STATE.discover.added[key] || STATE.jobs.some(x=>(x.company+'|'+x.role).toLowerCase()===key);
+  const tags = (j.categories||[]).map(c=>`<span class="tag" style="background:var(--teal-dim); color:var(--teal); margin-right:4px;">${c}</span>`).join('');
+  return `
+    <div class="disc-card">
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <div class="co">${esc(j.company)}</div>
+        <span class="src-badge">${esc(j.source)}</span>
+      </div>
+      <div class="role">${esc(j.role)}</div>
+      <div style="font-size:11px; color:var(--muted); margin:4px 0 8px;">${esc(j.location||'Remote')}</div>
+      <div>${tags}</div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn-sm ${already?'btn-ghost':'btn'}" data-add="${esc(key)}" ${already?'disabled':''}>${already?'✓ Added':'Add to Pipeline'}</button>
+        ${j.link?`<a class="btn-ghost btn-sm" href="${esc(j.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">View ↗</a>`:''}
+      </div>
+    </div>`;
+}
+async function fetchDiscover(){
+  const d = STATE.discover;
+  const cats = Object.keys(d.cats).filter(k=>d.cats[k]);
+  if(!cats.length){ d.error='Select at least one category.'; render(); return; }
+  d.loading=true; d.error=''; render();
+  try{
+    const res = await fetch(`/api/jobs?categories=${cats.join(',')}&q=${encodeURIComponent(d.search)}`);
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error||'Fetch failed');
+    d.results = data.jobs||[]; d.sources = data.sources||{}; d.fetchedAt = data.fetchedAt||Date.now();
+  }catch(e){
+    d.error = 'Could not fetch jobs — the API route needs to be deployed (works on Vercel, not by opening the file directly).';
+    d.results = [];
+  }finally{
+    d.loading=false; render();
+  }
+}
+async function addDiscoverJob(key){
+  const j = STATE.discover.results.find(x=>(x.company+'|'+x.role).toLowerCase()===key);
+  if(!j) return;
+  STATE.jobs.push({
+    id: uid(), company:j.company, role:j.role, location:j.location||'',
+    link:j.link||'', jd:j.jd||'', stage:'sourced', notes:'',
+    dateAdded:Date.now(), matchScore:null, tailoredResume:null, source:j.source
+  });
+  STATE.discover.added[key]=true;
+  await saveJobs();
+  render();
+}
+
+/* ============ DATABASE ============ */
+function getFilteredSortedJobs(){
+  const { search, stageFilter, sortKey, sortDir } = STATE.db;
+  let list = [...STATE.jobs];
+  if(stageFilter !== 'all') list = list.filter(j=>j.stage===stageFilter);
+  if(search.trim()){
+    const q = search.trim().toLowerCase();
+    list = list.filter(j =>
+      (j.company||'').toLowerCase().includes(q) ||
+      (j.role||'').toLowerCase().includes(q) ||
+      (j.location||'').toLowerCase().includes(q)
+    );
+  }
+  list.sort((a,b)=>{
+    let av = a[sortKey], bv = b[sortKey];
+    if(sortKey==='matchScore'){ av = av ?? -1; bv = bv ?? -1; }
+    if(typeof av === 'string') av = av.toLowerCase();
+    if(typeof bv === 'string') bv = bv.toLowerCase();
+    if(av < bv) return sortDir==='asc' ? -1 : 1;
+    if(av > bv) return sortDir==='asc' ? 1 : -1;
+    return 0;
+  });
+  return list;
+}
+function renderDatabase(){
+  const list = getFilteredSortedJobs();
+  const arrow = (key)=> STATE.db.sortKey===key ? (STATE.db.sortDir==='asc' ? ' ↑' : ' ↓') : '';
+  return `
+    <div class="page-title">Job Database</div>
+    <div class="page-sub">Every job ever sourced, in one place. This is your persistent backend — stored server-side against your account.</div>
+
+    <div class="db-controls">
+      <input id="dbSearch" placeholder="Search company, role, location..." value="${esc(STATE.db.search)}"/>
+      <select id="dbStageFilter">
+        <option value="all" ${STATE.db.stageFilter==='all'?'selected':''}>All stages</option>
+        ${STAGES.map(s=>`<option value="${s.key}" ${STATE.db.stageFilter===s.key?'selected':''}>${s.label}</option>`).join('')}
+      </select>
+      <button class="btn-ghost btn-sm" id="exportJsonBtn">Export JSON</button>
+      <button class="btn-ghost btn-sm" id="exportCsvBtn">Export CSV</button>
+      <span class="db-count">${list.length} of ${STATE.jobs.length} jobs</span>
+    </div>
+
+    <div class="card" style="padding:0; overflow-x:auto;">
+      <table class="db-table">
+        <thead>
+          <tr>
+            <th data-key="company">Company${arrow('company')}</th>
+            <th data-key="role">Role${arrow('role')}</th>
+            <th data-key="location">Location${arrow('location')}</th>
+            <th data-key="stage">Stage${arrow('stage')}</th>
+            <th data-key="matchScore">Match${arrow('matchScore')}</th>
+            <th data-key="dateAdded">Added${arrow('dateAdded')}</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map(j=>`
+            <tr data-id="${j.id}">
+              <td class="co-cell">${esc(j.company)}</td>
+              <td>${esc(j.role)}</td>
+              <td>${esc(j.location||'—')}</td>
+              <td>${stageTag(j.stage)}</td>
+              <td>${j.matchScore ? j.matchScore+'%' : '—'}</td>
+              <td class="mono" style="color:var(--muted); font-size:12px;">${new Date(j.dateAdded).toLocaleDateString()}</td>
+              <td class="link-cell">${j.link ? `<a href="${esc(j.link)}" target="_blank" onclick="event.stopPropagation()">Open ↗</a>` : '—'}</td>
+            </tr>`).join('') : `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:30px;">No jobs match your filters.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function downloadBlob(content, filename, mime){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function exportJson(){
+  downloadBlob(JSON.stringify(STATE.jobs, null, 2), `job-database-${Date.now()}.json`, 'application/json');
+}
+function exportCsv(){
+  const cols = ['company','role','location','stage','matchScore','link','dateAdded','notes'];
+  const rows = [cols.join(',')];
+  STATE.jobs.forEach(j=>{
+    const row = cols.map(c=>{
+      let v = c==='dateAdded' ? new Date(j.dateAdded).toISOString() : (j[c] ?? '');
+      v = String(v).replace(/"/g,'""');
+      return `"${v}"`;
+    });
+    rows.push(row.join(','));
+  });
+  downloadBlob(rows.join('\n'), `job-database-${Date.now()}.csv`, 'text/csv');
+}
+
+/* ============ PIPELINE ============ */
+function renderPipeline(){
+  return `
+    <div class="page-title">Pipeline</div>
+    <div class="page-sub">Click a card to view details, tailor your resume, or move stages.</div>
+    <div class="pipeline-wrap">
+      ${STAGES.map(s=>{
+        const jobs = STATE.jobs.filter(j=>j.stage===s.key).sort((a,b)=>b.dateAdded-a.dateAdded);
+        return `
+        <div class="col">
+          <div class="col-head" style="color:${s.color}">${s.label} <span class="col-count">${jobs.length}</span></div>
+          <div class="col-body">
+            ${jobs.length? jobs.map(j=>jobCard(j)).join('') : `<div class="empty-col">Empty</div>`}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+function jobCard(j){
+  const match = j.matchScore ? `<span class="match-badge" style="color:${j.matchScore>=70?'var(--teal)':j.matchScore>=45?'var(--amber)':'var(--red)'}">${j.matchScore}% fit</span>` : `<span class="match-badge" style="color:var(--muted)">—</span>`;
+  return `
+    <div class="job-card" data-id="${j.id}" onclick="openJob('${j.id}')">
+      <div class="co">${esc(j.company)}</div>
+      <div class="role">${esc(j.role)}</div>
+      <div class="meta">
+        <span style="font-size:11px; color:var(--muted)">${esc(j.location||'—')}</span>
+        ${match}
+      </div>
+    </div>`;
+}
+function stageTag(stageKey){
+  const s = STAGES.find(x=>x.key===stageKey);
+  return `<span class="tag" style="background:${s.dim}; color:${s.color}">${s.label}</span>`;
+}
+
+/* ============ ADD JOB ============ */
+function renderAddJob(){
+  return `
+    <div class="page-title">Add a Job</div>
+    <div class="page-sub">Paste a job description and I'll extract the details — or fill the form yourself.</div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <label>Paste job posting / JD text</label>
+      <textarea id="jdPaste" rows="7" placeholder="Paste the full job posting here (company, role, and description)..."></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px; align-items:center;">
+        <button class="btn" id="parseBtn">Parse with AI</button>
+        <span id="parseStatus" style="font-size:12.5px; color:var(--muted)"></span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="grid2">
+        <div class="field"><label>Company</label><input id="f_company" placeholder="e.g. Kraken"/></div>
+        <div class="field"><label>Role</label><input id="f_role" placeholder="e.g. Product Manager, Derivatives"/></div>
+        <div class="field"><label>Location</label><input id="f_location" placeholder="e.g. Remote"/></div>
+        <div class="field"><label>Source / Link</label><input id="f_link" placeholder="Job board URL"/></div>
+      </div>
+      <div class="field"><label>Job Description</label><textarea id="f_jd" rows="6" placeholder="Full JD text (used for resume tailoring & match scoring)"></textarea></div>
+      <button class="btn" id="saveJobBtn">Add to Pipeline</button>
+    </div>
+
+    <div class="card">
+      <label>Bulk import (paste a JSON list from Claude)</label>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        When I source jobs for you in chat, ask me to give you the "import JSON" — paste it here and every listing gets added at once.
+      </div>
+      <textarea id="bulkImport" rows="6" placeholder='[{"company":"...","role":"...","location":"...","link":"...","jd":"..."}, ...]'></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px; align-items:center;">
+        <button class="btn" id="bulkImportBtn">Import All</button>
+        <span id="bulkStatus" style="font-size:12.5px; color:var(--muted)"></span>
+      </div>
+    </div>
+  `;
+}
+
+/* ============ TAILOR ============ */
+function renderTailor(){
+  const options = STATE.jobs.map(j=>`<option value="${j.id}">${esc(j.company)} — ${esc(j.role)}</option>`).join('');
+  const job = STATE.jobs.find(j=>j.id===STATE.activeJobId) || STATE.jobs[0];
+  return `
+    <div class="page-title">Resume Tailor</div>
+    <div class="page-sub">Pick a tracked job (or paste a fresh JD) and generate a tailored resume + gap analysis, powered by Claude.</div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="grid2">
+        <div class="field">
+          <label>Tracked job</label>
+          <select id="tailorJobSelect">
+            <option value="">— paste a JD instead —</option>
+            ${options}
+          </select>
+        </div>
+        <div class="field">
+          <label>Or paste a JD directly</label>
+          <input id="tailorJdInline" placeholder="Leave blank if using tracked job above"/>
+        </div>
+      </div>
+      <button class="btn" id="tailorBtn">Generate Tailored Resume</button>
+      <span id="tailorStatus" style="margin-left:10px; font-size:12.5px; color:var(--muted)"></span>
+    </div>
+
+    <div class="tailor-layout">
+      <div class="card">
+        <div class="section-label">Master profile (source of truth)</div>
+        <div style="font-size:12.5px; color:var(--muted); line-height:1.6;">
+          ${esc(MASTER_PROFILE.summary)}
+        </div>
+        <div class="section-label">Note</div>
+        <div style="font-size:11.5px; color:var(--muted); line-height:1.6;">${esc(MASTER_PROFILE.note)}</div>
+      </div>
+      <div class="card">
+        <div class="section-label">Tailored output</div>
+        <div class="tailor-output" id="tailorOutput">${job && job.tailoredResume ? esc(job.tailoredResume) : 'Run a tailor pass to see output here.'}</div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn-ghost btn-sm" id="copyOutputBtn">Copy</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============ MODAL ============ */
+function openJob(id){
+  STATE.activeJobId = id;
+  const j = STATE.jobs.find(x=>x.id===id);
+  if(!j) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'jobModal';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="disp" style="font-size:18px; font-weight:700;">${esc(j.company)}</div>
+          <div style="color:var(--muted); font-size:13px; margin-top:2px;">${esc(j.role)} ${j.location? '· '+esc(j.location):''}</div>
+        </div>
+        <div class="modal-close" onclick="closeModal()">✕</div>
+      </div>
+      <div class="stage-row">
+        ${STAGES.map(s=>`<div class="stage-pill ${j.stage===s.key?'active':''}" style="color:${s.color}" onclick="setStage('${j.id}','${s.key}')">${s.label}</div>`).join('')}
+      </div>
+      ${j.link? `<div style="margin-bottom:14px;"><a href="${esc(j.link)}" target="_blank" style="color:var(--teal); font-size:12.5px;">${esc(j.link)}</a></div>`:''}
+      <div class="field">
+        <label>Notes</label>
+        <textarea id="jobNotes" rows="3" placeholder="Interview prep, contact names, follow-up dates...">${esc(j.notes||'')}</textarea>
+      </div>
+      <div class="field">
+        <label>Job description</label>
+        <textarea id="jobJdEdit" rows="5">${esc(j.jd||'')}</textarea>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <button class="btn" id="modalSaveBtn">Save Changes</button>
+        <button class="btn-ghost" onclick="goToTailorFor('${j.id}')">Tailor Resume →</button>
+        <button class="btn-ghost" style="color:var(--red); border-color:var(--red-dim); margin-left:auto;" onclick="deleteJob('${j.id}')">Delete</button>
+      </div>
+      ${j.matchScore? `<div class="section-label">Match score</div><div style="font-family:'JetBrains Mono'; font-size:20px; color:${j.matchScore>=70?'var(--teal)':j.matchScore>=45?'var(--amber)':'var(--red)'}">${j.matchScore}%</div>`:''}
+      ${j.tailoredResume? `<div class="section-label">Latest tailored output</div><div class="tailor-output" style="font-size:12px;">${esc(j.tailoredResume)}</div>`:''}
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal(); });
+  document.getElementById('modalSaveBtn').onclick = async ()=>{
+    j.notes = document.getElementById('jobNotes').value;
+    j.jd = document.getElementById('jobJdEdit').value;
+    await saveJobs();
+    closeModal(); render();
+  };
+}
+function closeModal(){ const m = document.getElementById('jobModal'); if(m) m.remove(); }
+async function setStage(id, stage){
+  const j = STATE.jobs.find(x=>x.id===id);
+  if(!j) return;
+  j.stage = stage;
+  await saveJobs();
+  closeModal(); render();
+}
+async function deleteJob(id){
+  STATE.jobs = STATE.jobs.filter(x=>x.id!==id);
+  await saveJobs();
+  closeModal(); render();
+}
+function goToTailorFor(id){
+  STATE.activeJobId = id;
+  STATE.tab = 'tailor';
+  closeModal();
+  render();
+}
+window.openJob = openJob; window.closeModal = closeModal; window.setStage = setStage;
+window.deleteJob = deleteJob; window.goToTailorFor = goToTailorFor;
+
+/* ============ EVENTS PER TAB ============ */
+function bindTabEvents(){
+  if(STATE.tab==='database'){
+    const search = document.getElementById('dbSearch');
+    const filter = document.getElementById('dbStageFilter');
+    search.oninput = ()=>{ STATE.db.search = search.value; render(); };
+    filter.onchange = ()=>{ STATE.db.stageFilter = filter.value; render(); };
+    document.getElementById('exportJsonBtn').onclick = exportJson;
+    document.getElementById('exportCsvBtn').onclick = exportCsv;
+    document.querySelectorAll('.db-table th[data-key]').forEach(th=>{
+      th.onclick = ()=>{
+        const key = th.dataset.key;
+        if(STATE.db.sortKey===key) STATE.db.sortDir = STATE.db.sortDir==='asc' ? 'desc' : 'asc';
+        else { STATE.db.sortKey = key; STATE.db.sortDir = 'desc'; }
+        render();
+      };
+    });
+  }
+
+  if(STATE.tab==='discover'){
+    document.getElementById('discFetchBtn').onclick = fetchDiscover;
+    const search = document.getElementById('discSearch');
+    search.oninput = ()=>{ STATE.discover.search = search.value; };
+    search.onkeydown = (e)=>{ if(e.key==='Enter') fetchDiscover(); };
+    document.querySelectorAll('.disc-chip').forEach(chip=>{
+      chip.onclick = ()=>{
+        const key = chip.dataset.cat;
+        STATE.discover.cats[key] = !STATE.discover.cats[key];
+        render();
+      };
+    });
+    document.querySelectorAll('[data-add]').forEach(btn=>{
+      btn.onclick = ()=> addDiscoverJob(btn.dataset.add);
+    });
+  }
+
+  if(STATE.tab==='addjob'){
+    document.getElementById('parseBtn').onclick = handleParseJD;
+    document.getElementById('saveJobBtn').onclick = handleSaveJob;
+    document.getElementById('bulkImportBtn').onclick = handleBulkImport;
+  }
+  if(STATE.tab==='tailor'){
+    const sel = document.getElementById('tailorJobSelect');
+    if(STATE.activeJobId) sel.value = STATE.activeJobId;
+    document.getElementById('tailorBtn').onclick = handleTailor;
+    document.getElementById('copyOutputBtn').onclick = ()=>{
+      const text = document.getElementById('tailorOutput').innerText;
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copyOutputBtn');
+      btn.textContent = 'Copied!'; setTimeout(()=>btn.textContent='Copy', 1200);
+    };
+  }
+}
+
+async function handleParseJD(){
+  const raw = document.getElementById('jdPaste').value.trim();
+  if(!raw){ return; }
+  const statusEl = document.getElementById('parseStatus');
+  statusEl.innerHTML = `<span class="spinner"></span>Parsing...`;
+  try{
+    const out = await callClaude(
+      "You extract structured job posting data. Respond ONLY with raw JSON, no markdown fences, no preamble. Schema: {\"company\":string,\"role\":string,\"location\":string,\"jd\":string}. For \"jd\", include the full cleaned job description text.",
+      raw
+    );
+    const clean = out.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    document.getElementById('f_company').value = parsed.company || '';
+    document.getElementById('f_role').value = parsed.role || '';
+    document.getElementById('f_location').value = parsed.location || '';
+    document.getElementById('f_jd').value = parsed.jd || raw;
+    statusEl.textContent = 'Parsed — review the fields below and save.';
+  }catch(e){
+    statusEl.textContent = 'Could not auto-parse — please fill the fields manually.';
+    document.getElementById('f_jd').value = raw;
+  }
+}
+async function handleSaveJob(){
+  const company = document.getElementById('f_company').value.trim();
+  const role = document.getElementById('f_role').value.trim();
+  if(!company || !role){ alert('Company and role are required.'); return; }
+  const job = {
+    id: uid(),
+    company, role,
+    location: document.getElementById('f_location').value.trim(),
+    link: document.getElementById('f_link').value.trim(),
+    jd: document.getElementById('f_jd').value.trim(),
+    stage: 'sourced',
+    notes: '',
+    dateAdded: Date.now(),
+    matchScore: null,
+    tailoredResume: null
+  };
+  STATE.jobs.push(job);
+  await saveJobs();
+  STATE.tab = 'pipeline';
+  render();
+}
+
+async function handleBulkImport(){
+  const statusEl = document.getElementById('bulkStatus');
+  const raw = document.getElementById('bulkImport').value.trim();
+  if(!raw){ return; }
+  try{
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const list = JSON.parse(clean);
+    if(!Array.isArray(list)) throw new Error('not an array');
+    let added = 0, skipped = 0;
+    list.forEach(item=>{
+      if(!item.company || !item.role) { skipped++; return; }
+      const dup = STATE.jobs.some(j=>j.company.toLowerCase()===String(item.company).toLowerCase() && j.role.toLowerCase()===String(item.role).toLowerCase());
+      if(dup){ skipped++; return; }
+      STATE.jobs.push({
+        id: uid(),
+        company: item.company, role: item.role,
+        location: item.location || '', link: item.link || '',
+        jd: item.jd || '', stage: 'sourced', notes: '',
+        dateAdded: Date.now(), matchScore: null, tailoredResume: null
+      });
+      added++;
+    });
+    await saveJobs();
+    statusEl.textContent = `Imported ${added} job${added!==1?'s':''}${skipped? `, skipped ${skipped} (duplicate or incomplete)`:''}.`;
+    document.getElementById('bulkImport').value = '';
+    setTimeout(()=>{ STATE.tab='pipeline'; render(); }, 900);
+  }catch(e){
+    statusEl.textContent = 'Could not parse that JSON — make sure it\'s a valid array of job objects.';
+  }
+}
+
+async function handleTailor(){
+  const jobId = document.getElementById('tailorJobSelect').value;
+  const inlineJd = document.getElementById('tailorJdInline').value.trim();
+  let jd = inlineJd;
+  let job = null;
+  if(jobId){ job = STATE.jobs.find(j=>j.id===jobId); jd = job.jd; }
+  if(!jd){ document.getElementById('tailorStatus').textContent = 'Select a tracked job or paste a JD first.'; return; }
+
+  const statusEl = document.getElementById('tailorStatus');
+  const outputEl = document.getElementById('tailorOutput');
+  statusEl.innerHTML = `<span class="spinner"></span>Tailoring against your profile...`;
+
+  try{
+    const system = `You are an expert resume writer. You will be given a candidate's master profile (JSON, ground truth — never invent experience not present here) and a job description. Produce:
+1. A line "MATCH SCORE: NN%" (your honest estimate of fit, 0-100).
+2. A tailored 2-3 sentence professional summary emphasizing the most relevant angle (product / quant / DeFi) for this JD.
+3. A "KEY GAPS" section: 2-4 bullet points on what's missing or weak relative to the JD, phrased constructively.
+4. A "TAILORED EXPERIENCE" section: rewrite/reorder bullets from the master profile (using only real content, reworded for relevance and impact) prioritizing the most relevant roles and bullets for this JD. Trim less relevant bullets.
+5. A "SKILLS TO HIGHLIGHT" section: reordered/filtered skill list most relevant to this JD.
+Keep total output tight and scannable, plain text, no markdown headers with #, use CAPS LABELS as section dividers as shown above.`;
+    const user = `MASTER PROFILE:\n${JSON.stringify(MASTER_PROFILE)}\n\nJOB DESCRIPTION:\n${jd}`;
+    const result = await callClaude(system, user);
+
+    outputEl.textContent = result;
+    const scoreMatch = result.match(/MATCH SCORE:\s*(\d+)/i);
+    const score = scoreMatch ? parseInt(scoreMatch[1]) : null;
+
+    if(job){
+      job.tailoredResume = result;
+      job.matchScore = score;
+      await saveJobs();
+    }
+    statusEl.textContent = 'Done.';
+  }catch(e){
+    statusEl.textContent = 'Something went wrong calling the AI — try again.';
+    outputEl.textContent = 'Error generating output.';
+  }
+}
+
+/* ============ UTIL ============ */
+function esc(s){
+  if(s===undefined||s===null) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ INIT ============ */
+(async function init(){
+  document.getElementById('app').innerHTML = `<div style="padding:60px; color:var(--muted); font-family:'JetBrains Mono'">Loading pipeline...</div>`;
+  await loadJobs();
+  render();
+})();
+</script>
+</body>
+</html>

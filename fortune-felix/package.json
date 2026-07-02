@@ -1,0 +1,9 @@
+{
+  "name": "fortune-felix",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ayush Mishra's job pipeline: multi-source job discovery, tracking, and AI resume tailoring.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0"
+  }
+}
