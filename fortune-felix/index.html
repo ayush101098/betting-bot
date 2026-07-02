@@ -165,6 +165,7 @@ label{font-size:12px; color:var(--muted); font-weight:600; text-transform:upperc
 .disc-card .co{font-weight:600; font-size:13.5px;}
 .disc-card .role{color:var(--text); font-size:12.5px; margin-top:2px;}
 .src-badge{font-size:10px; color:var(--muted); font-family:'JetBrains Mono'; white-space:nowrap;}
+.fit-badge{font-size:10px; font-family:'JetBrains Mono'; font-weight:600; color:var(--amber); background:var(--amber-dim); padding:2px 7px; border-radius:20px;}
 .empty-col{padding:24px 10px; text-align:center; color:var(--muted); font-size:12px;}
 
 /* ---------- MODAL ---------- */
@@ -441,13 +442,13 @@ function discCard(j){
   const tags = (j.categories||[]).map(c=>`<span class="tag" style="background:var(--teal-dim); color:var(--teal); margin-right:4px;">${c}</span>`).join('');
   return `
     <div class="disc-card">
-      <div style="display:flex; justify-content:space-between; gap:8px;">
+      <div style="display:flex; justify-content:space-between; gap:8px; align-items:baseline;">
         <div class="co">${esc(j.company)}</div>
         <span class="src-badge">${esc(j.source)}</span>
       </div>
       <div class="role">${esc(j.role)}</div>
       <div style="font-size:11px; color:var(--muted); margin:4px 0 8px;">${esc(j.location||'Remote')}</div>
-      <div>${tags}</div>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${tags}${j.score?`<span class="fit-badge" title="Profile fit score">⚡ ${j.score}</span>`:''}</div>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn-sm ${already?'btn-ghost':'btn'}" data-add="${esc(key)}" ${already?'disabled':''}>${already?'✓ Added':'Add to Pipeline'}</button>
         ${j.link?`<a class="btn-ghost btn-sm" href="${esc(j.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">View ↗</a>`:''}
@@ -477,7 +478,7 @@ async function addDiscoverJob(key){
   STATE.jobs.push({
     id: uid(), company:j.company, role:j.role, location:j.location||'',
     link:j.link||'', jd:j.jd||'', stage:'sourced', notes:'',
-    dateAdded:Date.now(), matchScore:null, tailoredResume:null, source:j.source
+    dateAdded:Date.now(), matchScore:null, fitScore:j.score||null, tailoredResume:null, source:j.source
   });
   STATE.discover.added[key]=true;
   await saveJobs();
